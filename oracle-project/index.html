@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Oracle AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root,[data-theme="dark"]{
+    --bg:#0d0e12;--bg2:#111217;--card:#15161d;--card2:#1a1b23;--line:#262732;
+    --ink:#eeeef2;--ink2:#8e8f9c;--ink3:#5d5e6b;
+    --cyan:#5fd9c9;--violet:#9b87f5;--magenta:#e87fb8;--blue:#6c9bf0;
+    --glow:.05;--shadow:0 1px 1px rgba(0,0,0,.3),0 16px 40px rgba(0,0,0,.35);
+    --inpbg:#191a21;--sheetline:rgba(255,255,255,.08);
+    --cardborder:rgba(255,255,255,.06);--cardglass:rgba(255,255,255,.025);
+  }
+  [data-theme="light"]{
+    --bg:#f5f6fa;--bg2:#eef0f7;--card:#ffffff;--card2:#fbfbfe;--line:#e2e4ee;
+    --ink:#161826;--ink2:#6b6f8a;--ink3:#9a9db3;
+    --cyan:#0fb8a8;--violet:#7b4fe0;--magenta:#d83fa0;--blue:#3f6fe0;
+    --glow:.12;--shadow:0 1px 2px rgba(20,20,40,.04),0 10px 34px rgba(20,20,40,.07);
+    --inpbg:#ffffff;--sheetline:rgba(15,184,168,.18);
+    --cardborder:var(--line);--cardglass:transparent;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html{height:100%}
+  html,body{background:var(--bg);color:var(--ink);overscroll-behavior:none;
+    font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.01em;transition:background .35s,color .35s}
+  body{min-height:100vh;
+    background-image:
+      radial-gradient(50% 30% at 85% -8%,rgba(155,135,245,var(--glow)),transparent 65%),
+      radial-gradient(40% 25% at 0% 100%,rgba(95,217,201,calc(var(--glow) - .01)),transparent 65%);
+  }
+  [data-theme="light"] body{background-image:
+      radial-gradient(60% 40% at 18% -6%,rgba(15,184,168,.07),transparent 60%),
+      radial-gradient(70% 45% at 100% 8%,rgba(123,79,224,.07),transparent 60%);}
+  .wrap{max-width:560px;margin:0 auto;padding:0 16px calc(112px + var(--safe-b,0px))}
+  .display{font-family:'Space Grotesk',sans-serif}
+  .data{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
+  h1,h2,h3{font-family:'Space Grotesk',sans-serif;font-weight:600;letter-spacing:-.01em}
+  .hide{display:none!important}
+  .grad-text{background:linear-gradient(100deg,var(--cyan),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+  /* ===== signature logo: radar ring ===== */
+  .oracle-mark{position:relative;display:grid;place-items:center}
+  .oracle-mark svg{display:block}
+  .om-ring{fill:none;stroke:url(#omGradStroke);stroke-width:2.4}
+  .om-ring.soft{opacity:.35}
+  .om-tick{stroke:var(--cyan);stroke-width:2;stroke-linecap:round}
+  .om-core{fill:url(#omGradFill)}
+  .om-beam{stroke:url(#omGradStroke);stroke-width:3;stroke-linecap:round;transform-origin:center}
+
+  header{position:sticky;top:0;z-index:20;padding:18px 16px 14px;max-width:560px;margin:0 auto;background:var(--bg)}
+  header.scrolled{box-shadow:0 1px 0 var(--line)}
+  .htop{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .brand{display:flex;align-items:center;gap:11px}
+  .brand-txt{display:flex;align-items:baseline;gap:7px}
+  .brand-txt .o1{font-size:19px;font-weight:600;letter-spacing:.01em}
+  .brand-txt .o2{font-size:19px;font-weight:700;letter-spacing:.04em}
+  .profile-chip{display:flex;align-items:center;gap:7px;background:var(--card2);border:1px solid var(--line);border-radius:20px;padding:6px 12px 6px 7px;cursor:pointer;flex:none}
+  .profile-chip .av{width:21px;height:21px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),var(--violet));display:grid;place-items:center;font-size:10px;font-weight:700;color:#06070c}
+  .profile-chip .nm{font-size:13px;font-weight:600;color:var(--ink);max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hsub{font-size:12.5px;color:var(--ink2);margin-top:6px}
+
+  nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:40;padding-bottom:env(safe-area-inset-bottom,0px);
+    background:rgba(8,9,14,.78);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);
+    border-top:1px solid var(--sheetline);display:flex;max-width:560px;margin:0 auto}
+  [data-theme="light"] nav.tabs{background:rgba(255,255,255,.86)}
+  nav.tabs button{flex:1;background:none;border:none;color:var(--ink3);padding:9px 0 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10.5px;font-weight:600;letter-spacing:.02em}
+  nav.tabs button svg{width:23px;height:23px}
+  nav.tabs button.active{color:var(--cyan)}
+
+  .card{background:linear-gradient(180deg,var(--cardglass),transparent),var(--card);border:1px solid var(--cardborder);border-radius:22px;box-shadow:var(--shadow);padding:18px;margin-top:14px;animation:rise .4s ease both;position:relative}
+  @keyframes rise{from{opacity:0}to{opacity:1}}
+  .seclabel{font-size:11px;font-weight:700;letter-spacing:.18em;color:var(--ink2);text-transform:uppercase;margin:22px 6px 2px}
+  .muted{color:var(--ink2)}.tiny{font-size:12px}.sm{font-size:13px}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,var(--cyan),var(--blue));color:#06070c;border:none;border-radius:13px;padding:13px 18px;font-size:15px;font-weight:700;cursor:pointer;transition:transform .12s,filter .12s}
+  .btn:active{transform:scale(.97)}
+  .btn.wide{width:100%}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+  .btn.ghost:hover{border-color:var(--cyan)}
+  .btn.tint{background:rgba(61,242,224,.12);color:var(--cyan)}
+  .btn.sm{padding:9px 14px;font-size:13px;border-radius:11px}
+  .btn.danger{background:rgba(255,95,193,.12);color:var(--magenta)}
+  .btn:disabled{opacity:.45;cursor:default}
+  .row2{display:flex;gap:10px}.row2>*{flex:1}
+
+  label.fld{display:block;font-size:11px;font-weight:700;color:var(--ink2);margin:0 0 6px 3px;text-transform:uppercase;letter-spacing:.1em}
+  .inp{width:100%;background:var(--inpbg);border:1px solid var(--line);border-radius:13px;padding:13px 14px;font-size:16px;color:var(--ink);outline:none}
+  .inp:focus{border-color:var(--cyan)}
+  textarea.inp{resize:vertical;min-height:90px;font-family:inherit;line-height:1.5}
+  .fgrp{margin-top:14px}
+
+  /* toggle switch */
+  .toggle-row{display:flex;align-items:center;justify-content:space-between;padding:4px 2px}
+  .switch{position:relative;width:50px;height:30px;border-radius:20px;background:var(--line);border:none;cursor:pointer;flex:none}
+  .switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+  .switch.on{background:linear-gradient(135deg,var(--cyan),var(--blue))}
+  .switch.on::after{transform:translateX(20px)}
+
+  /* segmented sport slider */
+  .seg-scroll{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding:2px}
+  .seg-scroll::-webkit-scrollbar{display:none}
+  .seg-pill{flex:none;display:flex;align-items:center;gap:6px;padding:10px 16px;border-radius:30px;background:var(--inpbg);border:1px solid var(--line);color:var(--ink2);font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+  .seg-pill .ic{font-size:15px}
+  .seg-pill.on{background:linear-gradient(135deg,var(--cyan),var(--blue));color:#06070c;border-color:transparent}
+
+  .vs-row{display:flex;align-items:center;gap:10px;margin-top:14px}
+  .vs-row .inp{flex:1}
+  .vs-divider{flex:none;width:34px;height:34px;border-radius:50%;background:var(--inpbg);border:1px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--ink3)}
+
+  /* ============ VOICE STAGE ============ */
+  .stage{display:flex;flex-direction:column;align-items:center;padding:30px 10px 14px}
+  .mic-wrap{position:relative;width:172px;height:172px;display:grid;place-items:center}
+  .mic-ring{position:absolute;inset:0;border-radius:50%;border:1px solid var(--line)}
+  .mic-ring.r2{inset:-18px;border-color:var(--line)}
+  .mic-ring.r3{inset:-36px;border-color:var(--line);opacity:.6}
+  .mic-btn{width:128px;height:128px;border-radius:50%;border:1px solid var(--cardborder);cursor:pointer;position:relative;z-index:2;
+    background:radial-gradient(circle at 35% 30%,var(--card2),var(--bg2) 70%);
+    box-shadow:var(--shadow);
+    display:grid;place-items:center;transition:box-shadow .25s,transform .15s}
+  .mic-btn svg{width:46px;height:46px;stroke:var(--cyan);transition:stroke .2s}
+  .mic-btn.listening{box-shadow:0 0 0 1px rgba(95,217,201,.5),0 0 36px rgba(95,217,201,.22);animation:pulse 1.4s ease-in-out infinite}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+  .mic-wrap.listening .mic-ring{border-color:rgba(95,217,201,.4);animation:expand 1.8s ease-out infinite}
+  .mic-wrap.listening .mic-ring.r2{animation-delay:.3s}
+  .mic-wrap.listening .mic-ring.r3{animation-delay:.6s}
+  @keyframes expand{0%{transform:scale(.92);opacity:.9}100%{transform:scale(1.18);opacity:0}}
+  .hint-txt{margin-top:22px;font-size:14.5px;color:var(--ink2);text-align:center;line-height:1.5;max-width:320px}
+  .hint-txt b{color:var(--cyan)}
+  .transcript{margin-top:18px;width:100%;min-height:24px;text-align:center;font-size:16px;color:var(--ink);font-style:italic}
+  .fallback{margin-top:18px;width:100%;display:flex;gap:10px}
+  .fallback .inp{flex:1}
+  .statusline{display:flex;align-items:center;gap:9px;justify-content:center;margin-top:8px;font-size:13px;color:var(--cyan);font-weight:600}
+  .statusline .blob{width:6px;height:6px;border-radius:50%;background:var(--cyan);animation:blink 1s infinite}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+
+  /* scanner */
+  .scan-card{background:linear-gradient(180deg,var(--cardglass),transparent),var(--card);border:1px solid var(--cardborder);border-radius:22px;padding:28px 20px;margin-top:18px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+  .scan-card::before{content:"";position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--cyan),var(--violet),transparent);top:0;animation:scanline 1.6s linear infinite;opacity:.7}
+  @keyframes scanline{0%{top:0}100%{top:100%}}
+  .sonar{width:64px;height:64px;margin:0 auto;position:relative}
+  .sonar .ring{position:absolute;inset:0;border-radius:50%;border:1.5px solid var(--cyan);opacity:0;animation:sonar 1.8s ease-out infinite}
+  .sonar .ring:nth-child(2){animation-delay:.6s}
+  .sonar .ring:nth-child(3){animation-delay:1.2s}
+  @keyframes sonar{0%{transform:scale(.4);opacity:.8}100%{transform:scale(1.6);opacity:0}}
+  .sonar .dot{position:absolute;inset:24px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),var(--violet));box-shadow:0 0 14px rgba(95,217,201,.35)}
+  .scan-title{font-size:15px;font-weight:700;color:var(--cyan);text-align:center;letter-spacing:.02em;margin-top:14px}
+  .scan-sub{font-size:13px;color:var(--ink2);text-align:center;margin-top:4px}
+  .scan-log{margin-top:18px;font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--cyan);line-height:2;min-height:90px;opacity:.85}
+  .scan-log .ln{opacity:0;animation:fadein .4s forwards}
+  .scan-log .ln::before{content:"▸ ";color:var(--violet)}
+  @keyframes fadein{to{opacity:1}}
+  .scan-bar{height:4px;background:var(--line);border-radius:20px;overflow:hidden;margin-top:16px}
+  .scan-bar>span{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--violet));width:0%;transition:width .3s linear}
+
+  /* result */
+  .result{margin-top:18px}
+  .result .rh{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .result .badge{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--cyan);background:rgba(61,242,224,.1);border:1px solid rgba(61,242,224,.3);padding:4px 10px;border-radius:20px}
+  .speak-btn{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--inpbg);color:var(--ink2);cursor:pointer;display:grid;place-items:center;font-size:15px;flex:none}
+  .speak-btn.on{color:var(--cyan);border-color:rgba(61,242,224,.4)}
+  .result h2{font-size:21px;margin-top:8px}
+  .result .meta{font-size:12.5px;color:var(--ink2);margin-top:3px}
+  .result .body{font-size:15px;line-height:1.65;color:var(--ink);margin-top:14px;white-space:pre-wrap}
+  .result .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+  .result .tags span{font-size:11px;color:var(--ink2);background:var(--inpbg);border:1px solid var(--line);padding:4px 9px;border-radius:20px}
+  .not-found{text-align:center;padding:18px 6px}
+  .not-found .ic{font-size:34px}
+  .not-found h3{margin-top:10px;font-size:17px}
+  .not-found p{margin-top:6px;font-size:13.5px;color:var(--ink2);line-height:1.5}
+
+  /* settings cards */
+  .cardrow{padding:14px 2px;border-bottom:1px solid var(--line)}
+  .cardrow:last-child{border-bottom:none}
+  .cardrow .ch{display:flex;align-items:center;gap:10px}
+  .cardrow .cn{font-size:15.5px;font-weight:600;flex:1}
+  .cardrow .ctags{font-size:12px;color:var(--ink2);margin-top:4px}
+  .cardrow .cprev{font-size:13px;color:var(--ink2);margin-top:6px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .cardrow .crow-actions{display:flex;gap:8px;margin-top:10px}
+  .empty{text-align:center;color:var(--ink2);padding:24px 10px;font-size:14px;line-height:1.5}
+
+  .sheet{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(3px)}
+  .sheet-card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-top:2px solid var(--cyan);border-radius:24px 24px 0 0;width:100%;max-width:560px;max-height:92vh;overflow-y:auto;padding:8px 18px calc(26px + env(safe-area-inset-bottom,0px));animation:up .3s cubic-bezier(.2,.8,.2,1)}
+  @media(min-width:560px){.sheet{align-items:center}.sheet-card{border-radius:20px;max-width:460px}}
+  @keyframes up{from{transform:translateY(60px)}to{transform:none}}
+  .grab{width:38px;height:5px;border-radius:3px;background:var(--line);margin:8px auto 14px}
+  .sheet-card h2{font-size:21px;margin-bottom:4px}
+
+  .onb{min-height:88vh;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;text-align:center}
+  .onb .big{font-size:30px;margin-top:20px;display:flex;align-items:baseline;gap:8px}
+  .onb .p{color:var(--ink2);font-size:15px;margin-top:10px;margin-bottom:8px;line-height:1.55;max-width:340px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="omGradStroke" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3df2e0"/><stop offset="1" stop-color="#9d6bff"/></linearGradient>
+    <linearGradient id="omGradFill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dffaf6"/><stop offset="1" stop-color="#3df2e0"/></linearGradient>
+  </defs>
+</svg>
+
+<div class="wrap">
+
+  <!-- ONBOARDING -->
+  <section id="onboarding" class="onb hide">
+    <div class="oracle-mark" id="logo-big"></div>
+    <div class="big display"><span>Oracle</span><span class="grad-text">AI</span></div>
+    <p class="p">Назовите любой спортивный матч — Oracle подготовит разбор голосом и текстом.</p>
+    <div class="card" style="width:100%;text-align:left">
+      <div class="fgrp"><label class="fld">Как к вам обращаться</label><input id="ob-name" class="inp" placeholder="Ваше имя"></div>
+      <button class="btn wide" id="ob-go" style="margin-top:16px">Активировать Oracle</button>
+    </div>
+    <p class="tiny muted" style="margin-top:8px">Данные хранятся только на этом устройстве.</p>
+  </section>
+
+  <!-- APP -->
+  <div id="app" class="hide">
+    <header>
+      <div class="htop">
+        <div class="brand">
+          <div class="oracle-mark" id="logo-sm"></div>
+          <div class="brand-txt display"><span class="o1">Oracle</span><span class="o2 grad-text">AI</span></div>
+        </div>
+        <div class="profile-chip" id="profile-chip"><div class="av" id="av-init">O</div><span class="nm" id="profile-name">Operator</span></div>
+      </div>
+      <div class="hsub" id="hdr-sub">К вашим услугам</div>
+    </header>
+
+    <!-- VOICE TAB -->
+    <section id="tab-voice">
+      <div class="card">
+        <div class="stage">
+          <div class="mic-wrap" id="mic-wrap">
+            <div class="mic-ring"></div><div class="mic-ring r2"></div><div class="mic-ring r3"></div>
+            <button class="mic-btn" id="mic-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+            </button>
+          </div>
+          <div class="statusline hide" id="statusline"><span class="blob"></span><span id="statustext">Oracle слушает</span></div>
+          <div class="transcript" id="transcript"></div>
+          <div class="hint-txt" id="hint-txt">Нажмите и говорите.<br>Какой матч вас интересует — назовите любой.</div>
+          <div class="fallback hide" id="fallback">
+            <input class="inp" id="fb-input" placeholder="Скажи или напиши запрос…">
+            <button class="btn sm" id="fb-go">→</button>
+          </div>
+        </div>
+      </div>
+      <div id="result-zone"></div>
+    </section>
+
+    <!-- FIND TAB -->
+    <section id="tab-find" class="hide">
+      <div class="card">
+        <div class="row2">
+          <button class="btn ghost wide sm" id="scan-btn">📷 Сканировать экран</button>
+        </div>
+        <input type="file" id="scan-file" accept="image/*" capture="environment" style="display:none">
+        <div id="scan-status" class="tiny muted hide" style="text-align:center;margin-top:10px">Распознаю кадр…</div>
+        <label class="fld" style="margin-top:16px">Вид спорта</label>
+        <div class="seg-scroll" id="sport-seg"></div>
+        <div class="vs-row">
+          <input class="inp" id="team1" placeholder="Команда 1">
+          <div class="vs-divider">VS</div>
+          <input class="inp" id="team2" placeholder="Команда 2">
+        </div>
+        <button class="btn wide" id="analyze-btn" style="margin-top:16px">Подготовить разбор</button>
+      </div>
+      <div id="find-result-zone"></div>
+    </section>
+
+    <!-- SETTINGS TAB -->
+    <section id="tab-settings" class="hide">
+      <div class="seclabel">База матчей</div>
+      <div class="card"><div id="cards-list"></div>
+        <button class="btn tint wide sm" id="add-card" style="margin-top:12px">＋ Добавить матч</button>
+      </div>
+
+      <div class="seclabel">Внешний вид</div>
+      <div class="card">
+        <div class="toggle-row"><span>Светлая тема</span><button class="switch" id="theme-switch"></button></div>
+      </div>
+
+      <div class="seclabel">Голос Oracle</div>
+      <div class="card">
+        <div class="toggle-row"><span>Озвучивать ответы</span><button class="switch" id="voice-switch"></button></div>
+        <div class="fgrp">
+          <label class="fld">Голос</label>
+          <select id="voice-select" class="inp"></select>
+        </div>
+        <div class="toggle-row" style="margin-top:10px"><span class="tiny muted">Показать запасные голоса всех языков</span><button class="switch" id="voice-alllang-switch"></button></div>
+        <div class="row2" style="margin-top:12px">
+          <button class="btn ghost sm wide" id="voice-test-btn">▷ Прослушать голос</button>
+        </div>
+        <p class="tiny muted" style="margin-top:10px">«Голос Oracle» — премиальная озвучка. Если она недоступна (нет связи или закончился лимит), Oracle временно переходит на голос вашего устройства.</p>
+      </div>
+
+      <div class="seclabel">Профиль</div>
+      <div class="card">
+        <div class="fgrp"><label class="fld">Имя</label><input id="set-name" class="inp"></div>
+        <button class="btn tint wide sm" id="set-save" style="margin-top:14px">Сохранить</button>
+      </div>
+
+      <div class="seclabel">Данные</div>
+      <div class="card">
+        <div class="row2"><button class="btn ghost sm" id="exp-btn">⬇ Бэкап</button><button class="btn ghost sm" id="imp-btn">⬆ Восстановить</button></div>
+        <input type="file" id="imp-file" accept="application/json" style="display:none">
+        <button class="btn danger wide sm" id="reset-btn" style="margin-top:12px">Сбросить все данные</button>
+        <p class="tiny muted" style="margin-top:12px;text-align:center">Голосовое распознавание использует встроенный движок браузера. На некоторых устройствах оно может быть недоступно — тогда появится поле ввода текста.</p>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div id="sheet" class="sheet hide"><div class="sheet-card"><div class="grab"></div><div id="sheet-content"></div></div></div>
+
+<nav class="tabs hide" id="navbar">
+  <button data-tab="voice" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1"/><line x1="12" y1="18" x2="12" y2="22"/></svg>Голосовой помощник</button>
+  <button data-tab="find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>Найти матч</button>
+  <button data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Настройки</button>
+</nav>
+
+<script>
+"use strict";
+const KEY='oracle_ai_v2';
+
+/* ---------- signature logo: radar ring + sweeping beam ---------- */
+function logoSvg(size){
+  const c=size/2,r=size*0.34;
+  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'">'
+    +'<circle class="om-ring soft" cx="'+c+'" cy="'+c+'" r="'+(r+size*0.12)+'"/>'
+    +'<circle class="om-ring" cx="'+c+'" cy="'+c+'" r="'+r+'"/>'
+    +'<line class="om-tick" x1="'+c+'" y1="'+(c-r-size*0.05)+'" x2="'+c+'" y2="'+(c-r+size*0.03)+'"/>'
+    +'<line class="om-tick" x1="'+c+'" y1="'+(c+r+size*0.05)+'" x2="'+c+'" y2="'+(c+r-size*0.03)+'"/>'
+    +'<line class="om-tick" x1="'+(c-r-size*0.05)+'" y1="'+c+'" x2="'+(c-r+size*0.03)+'" y2="'+c+'"/>'
+    +'<line class="om-tick" x1="'+(c+r+size*0.05)+'" y1="'+c+'" x2="'+(c+r-size*0.03)+'" y2="'+c+'"/>'
+    +'<g style="animation:spin 4s linear infinite;transform-origin:'+c+'px '+c+'px">'
+    +'<line class="om-beam" x1="'+c+'" y1="'+c+'" x2="'+c+'" y2="'+(c-r)+'"/>'
+    +'</g>'
+    +'<circle class="om-core" cx="'+c+'" cy="'+c+'" r="'+(size*0.085)+'"/>'
+    +'</svg>'
+    +'<style>@keyframes spin{to{transform:rotate(360deg)}}</style>';
+}
+document.getElementById('logo-sm') && (document.getElementById('logo-sm').innerHTML=logoSvg(34));
+function paintBigLogo(){const el=document.getElementById('logo-big');if(el)el.innerHTML=logoSvg(82);}
+paintBigLogo();
+
+/* ---------- seed cards ---------- */
+const SEED=[
+ {id:'seed1',sport:'football',name:'Бразилия — Чили',emoji:'⚽',tags:['бразилия','чили','brasil','chile'],
+  body:'Фаворит: Бразилия. Преимущество в атаке и скорости на флангах обычно решает такие пары.\n\nКлюч матча: первые 20 минут. Раннее преимущество Бразилии открывает игру в пользу контратак.\n\nСтатистика: примерно 60–40% по владению мячом в пользу Бразилии, выше точность передач в финальной трети.'},
+ {id:'seed2',sport:'football',name:'Аргентина — Франция',emoji:'⚽',tags:['аргентина','франция','argentina','france'],
+  body:'Стиль против стиля: контроль мяча у Аргентины против скорости и индивидуального мастерства Франции.\n\nКлюч матча: единоборства на флангах и физическая готовность к овертайму.\n\nСтатистика: близкий баланс владения, около 50–50%, выше число дуэлей выиграно Францией.'},
+ {id:'seed3',sport:'football',name:'Германия — Испания',emoji:'⚽',tags:['германия','испания','germany','spain'],
+  body:'Испания строит игру через контроль мяча, Германия — через дисциплину и быстрые атаки.\n\nКлюч матча: центр поля. Кто продавит тройку хавбеков — реализует свой план.\n\nСтатистика: владение мячом ожидается в пользу Испании, около 58%, выше точность прессинга у Германии.'},
+ {id:'seed4',sport:'tennis',name:'Джокович — Алькарас',emoji:'🎾',tags:['джокович','алькарас','djokovic','alcaraz'],
+  body:'Стабильность Джоковича против скорости и атлетизма Алькараса.\n\nКлюч матча: тай-брейки. Психологическая устойчивость важнее статистики первого сета.\n\nСтатистика: процент выигранных очков на второй подаче — главный показатель для отслеживания.'},
+ {id:'seed5',sport:'basketball',name:'Лейкерс — Селтикс',emoji:'🏀',tags:['лейкерс','селтикс','lakers','celtics'],
+  body:'Селтикс задают темп через дальние броски, Лейкерс силён под кольцом и в быстрых проходах.\n\nКлюч матча: процент трёхочковых Бостона в первой половине.\n\nСтатистика: подборы в первой четверти — ранний индикатор контроля темпа игры.'},
+ {id:'seed6',sport:'football',name:'Франция — Сенегал',emoji:'⚽',tags:['франция','сенегал','france','senegal','чм','чемпионат мира'],
+  body:'Фаворит: Франция. Ожидаем аккуратный старт с разгоном после 20-й минуты — рискованно мчаться вперёд против контратак Сенегала.\n\nКлюч матча: давление по флангам и индивидуальный класс атаки Франции против физики и контратак Сенегала.\n\nСтатистика: Франция забивала от 2 голов в 9 матчах подряд. Прогноз: 3:1, обе забьют — высокая вероятность.'},
+ {id:'seed7',sport:'football',name:'Австрия — Иордания',emoji:'⚽',tags:['австрия','иордания','austria','jordan','чм','чемпионат мира'],
+  body:'Фаворит: Австрия, букмекеры дают семикратное преимущество. Для Иордании это дебют на ЧМ — опыта и класса им явно не хватает.\n\nКлюч матча: прессинг Рангника против контратак. В среднем 2.7 гола у Австрии и 2.0 у Иордании за игру — оборона дебютантов уязвима.\n\nСтатистика: прогноз 3:0, победа Австрии с гандикапом -1. Тотал больше 2.5 — основная ставка дня.'}
+];
+
+const SPORTS=[{k:'football',n:'Футбол',ic:'⚽'},{k:'tennis',n:'Теннис',ic:'🎾'},{k:'basketball',n:'Баскетбол',ic:'🏀'},{k:'hockey',n:'Хоккей',ic:'🏒'},{k:'cs2',n:'CS2',ic:'🎮'}];
+let selectedSport='football';
+
+let S=load(),recognition=null,listening=false,lastTranscript='';
+
+function load(){try{const r=localStorage.getItem(KEY);if(r)return JSON.parse(r);}catch(e){}return null;}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){alert('Не удалось сохранить.');}}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+/* ---------- theme ---------- */
+function applyTheme(){document.documentElement.setAttribute('data-theme',S.theme||'dark');
+  const sw=document.getElementById('theme-switch');if(sw)sw.classList.toggle('on',S.theme==='light');}
+document.getElementById('theme-switch').onclick=()=>{S.theme=(S.theme==='light')?'dark':'light';save();applyTheme();};
+
+/* ---------- voice toggle ---------- */
+function applyVoiceToggle(){const sw=document.getElementById('voice-switch');if(sw)sw.classList.toggle('on',!!S.voiceOn);}
+document.getElementById('voice-switch').onclick=()=>{S.voiceOn=!S.voiceOn;save();applyVoiceToggle();};
+
+/* ---------- onboarding ---------- */
+function showOnboarding(){document.getElementById('onboarding').classList.remove('hide');document.getElementById('app').classList.add('hide');document.getElementById('navbar').classList.add('hide');paintBigLogo();}
+document.getElementById('ob-go').onclick=()=>{
+  S={name:document.getElementById('ob-name').value.trim()||'Operator',cards:SEED.map(c=>({...c,tags:[...c.tags]})),theme:'dark',voiceOn:true};
+  save();initApp();
+};
+
+/* ---------- shell ---------- */
+function initApp(){
+  if(!S.cards)S.cards=SEED.map(c=>({...c,tags:[...c.tags]}));
+  if(!S.theme)S.theme='dark';
+  if(typeof S.voiceOn==='undefined')S.voiceOn=true;
+  document.getElementById('onboarding').classList.add('hide');
+  document.getElementById('app').classList.remove('hide');
+  document.getElementById('navbar').classList.remove('hide');
+  document.getElementById('set-name').value=S.name||'';
+  document.getElementById('profile-name').textContent=S.name||'Operator';
+  document.getElementById('av-init').textContent=(S.name||'O').trim().charAt(0).toUpperCase();
+  applyTheme();applyVoiceToggle();
+  buildSportSeg();
+  setupRecognition();setupVoices();
+  renderCards();
+  window.scrollTo(0,0);
+  requestAnimationFrame(()=>window.scrollTo(0,0));
+}
+document.getElementById('profile-chip').onclick=()=>{document.querySelector('nav.tabs button[data-tab="settings"]').click();};
+document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav.tabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active');
+  const t=b.dataset.tab;
+  ['voice','find','settings'].forEach(k=>document.getElementById('tab-'+k).classList.toggle('hide',k!==t));
+  const subs={voice:'К вашим услугам',find:'Назовите соперников — остальное за Oracle',settings:'Настройки и управление'};
+  document.getElementById('hdr-sub').textContent=subs[t];
+  if(t==='settings')renderCards();
+});
+
+/* ================= SPEECH RECOGNITION ================= */
+function setupRecognition(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  const micBtn=document.getElementById('mic-btn'),wrap=document.getElementById('mic-wrap');
+  if(!SR){enableFallback('Голосовой ввод не поддерживается этим браузером.');return;}
+  try{
+    recognition=new SR();
+    recognition.lang='ru-RU';recognition.continuous=false;recognition.interimResults=true;
+    recognition.onstart=()=>{listening=true;micBtn.classList.add('listening');wrap.classList.add('listening');
+      document.getElementById('statusline').classList.remove('hide');document.getElementById('statustext').textContent='Слушаю…';
+      document.getElementById('hint-txt').classList.add('hide');document.getElementById('transcript').textContent='';};
+    recognition.onresult=e=>{let txt='';for(let i=0;i<e.results.length;i++)txt+=e.results[i][0].transcript;
+      document.getElementById('transcript').textContent=txt;lastTranscript=txt;};
+    recognition.onerror=ev=>{listening=false;micBtn.classList.remove('listening');wrap.classList.remove('listening');
+      document.getElementById('statusline').classList.add('hide');
+      if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){enableFallback('Доступ к микрофону не разрешён. Разреши его в настройках браузера, или используй текстовый ввод ниже.');}
+      else if(ev.error==='no-speech'){document.getElementById('hint-txt').classList.remove('hide');document.getElementById('hint-txt').innerHTML='Не расслышал. Нажми и попробуй снова, или используй ввод ниже.';showFallbackOnly();}
+      else{enableFallback('Голосовой ввод сейчас недоступен («'+ev.error+'»). Используй текстовый ввод.');}};
+    recognition.onend=()=>{listening=false;micBtn.classList.remove('listening');wrap.classList.remove('listening');
+      document.getElementById('statusline').classList.add('hide');
+      if(lastTranscript.trim())handleQuery(lastTranscript.trim());};
+  }catch(err){enableFallback('Голосовой ввод не удалось инициализировать на этом устройстве.');}
+  micBtn.onclick=()=>{
+    if(!recognition){return;}
+    if(listening){recognition.stop();return;}
+    lastTranscript='';document.getElementById('result-zone').innerHTML='';
+    try{recognition.start();}catch(e){enableFallback('Не удалось запустить микрофон. Используй текстовый ввод.');}
+  };
+}
+function enableFallback(msg){
+  document.getElementById('hint-txt').innerHTML=msg+'<br><span style="color:var(--ink3)">Голос можно использовать и позже — просто скажи запрос словами в поле ниже.</span>';
+  showFallbackOnly();
+}
+function showFallbackOnly(){document.getElementById('fallback').classList.remove('hide');}
+document.getElementById('fb-go').onclick=submitFallback;
+document.getElementById('fb-input').addEventListener('keydown',e=>{if(e.key==='Enter')submitFallback();});
+function submitFallback(){const i=document.getElementById('fb-input'),v=i.value.trim();if(!v)return;i.value='';handleQuery(v);}
+
+/* ================= TEXT-TO-SPEECH (ElevenLabs via serverless proxy) ================= */
+let allVoices=[];
+let currentAudio=null;
+function setupVoices(){
+  // Локальные голоса браузера остаются как запасной вариант, если серверная озвучка недоступна
+  if(!('speechSynthesis' in window))return;
+  const pick=()=>{allVoices=speechSynthesis.getVoices();if(!allVoices.length)return;renderVoiceSelect();};
+  pick();
+  if('onvoiceschanged' in speechSynthesis)speechSynthesis.onvoiceschanged=pick;
+}
+function renderVoiceSelect(){
+  const sel=document.getElementById('voice-select');if(!sel)return;
+  const showAll=!!S.voiceAllLang;
+  const list=showAll?allVoices:allVoices.filter(v=>/ru/i.test(v.lang));
+  const use=list.length?list:allVoices;
+  let opts='<option value="__server__">Голос Oracle (premium)</option>'+use.map(v=>'<option value="'+esc(v.voiceURI)+'">'+esc(v.name)+' · '+esc(v.lang)+' (запасной)</option>').join('');
+  sel.innerHTML=opts;
+  sel.value=S.voiceURI||'__server__';
+  document.getElementById('voice-alllang-switch').classList.toggle('on',showAll);
+}
+document.getElementById('voice-select').onchange=e=>{S.voiceURI=e.target.value;save();};
+document.getElementById('voice-alllang-switch').onclick=()=>{S.voiceAllLang=!S.voiceAllLang;save();renderVoiceSelect();};
+document.getElementById('voice-test-btn').onclick=()=>{speak('Здравствуйте. Это голос Oracle. Назовите любой матч, и я подготовлю разбор.');};
+function localFallbackVoice(){return allVoices.find(v=>v.voiceURI===S.voiceURI)||null;}
+
+async function speak(text){
+  if(!S.voiceOn)return;
+  const useServer=!S.voiceURI||S.voiceURI==='__server__';
+  if(useServer){
+    const ok=await speakViaServer(text);
+    if(ok)return;
+    // честный фоллбэк, если серверная озвучка недоступна (нет ключа / лимит / нет сети)
+  }
+  speakLocally(text);
+}
+async function speakViaServer(text){
+  try{
+    stopSpeak();
+    const resp=await fetch('/.netlify/functions/speak',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})});
+    if(!resp.ok)return false;
+    const data=await resp.json();
+    if(!data.audio)return false;
+    const audio=new Audio('data:'+data.mime+';base64,'+data.audio);
+    currentAudio=audio;
+    audio.play();
+    return true;
+  }catch(e){return false;}
+}
+function speakLocally(text){
+  if(!('speechSynthesis' in window))return;
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    const v=localFallbackVoice();if(v)u.voice=v;
+    u.lang=(v&&v.lang)||'ru-RU';u.rate=0.98;u.pitch=0.95;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function stopSpeak(){
+  try{speechSynthesis.cancel();}catch(e){}
+  if(currentAudio){try{currentAudio.pause();}catch(e){}currentAudio=null;}
+}
+
+/* ================= MATCHING ENGINE ================= */
+function normalize(s){return s.toLowerCase().replace(/[^a-zа-яё0-9\s]/gi,' ').replace(/\s+/g,' ').trim();}
+function findCard(query,sportFilter){
+  const q=normalize(query);let best=null,bestScore=0;
+  S.cards.forEach(c=>{
+    if(sportFilter&&c.sport&&c.sport!==sportFilter)return;
+    let score=0;
+    c.tags.forEach(t=>{const nt=normalize(t);if(nt&&q.includes(nt))score+=nt.split(' ').length;});
+    if(score>bestScore){bestScore=score;best=c;}
+  });
+  return bestScore>0?best:null;
+}
+function extractMatchName(query){
+  let q=query.replace(/оракл[,\s]*/gi,'').replace(/привет[,\s]*/gi,'').replace(/разбери( матч)?/gi,'').replace(/проанализируй( матч)?/gi,'').trim();
+  return q||query;
+}
+
+function handleQuery(text){
+  const guess=extractMatchName(text);
+  const zone=document.getElementById('result-zone');zone.innerHTML='';
+  const ack=document.createElement('div');ack.className='card';
+  ack.innerHTML='<div class="statusline" style="justify-content:flex-start;color:var(--ink)"><span class="status-dot" style="width:7px;height:7px;border-radius:50%;background:var(--cyan)"></span><span>Принято. Готовлю разбор: <b style="color:var(--cyan)">'+esc(guess)+'</b></span></div>';
+  zone.appendChild(ack);
+  runScan(zone,()=>findCard(text,null));
+}
+
+function runScan(zone,resolver){
+  const sc=document.createElement('div');sc.className='scan-card';
+  sc.innerHTML='<div class="sonar"><div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="dot"></div></div>'
+    +'<div class="scan-title">ORACLE AI</div><div class="scan-sub">Анализирую матч</div>'
+    +'<div class="scan-log" id="scan-log"></div><div class="scan-bar"><span id="scan-bar-fill"></span></div>';
+  zone.appendChild(sc);
+  const lines=['Распознан запрос','Извлечение ключевых данных','Сопоставление команд','Подбор контекста матча','Формирование разбора'];
+  const logEl=document.getElementById('scan-log'),barEl=document.getElementById('scan-bar-fill');
+  let i=0;const totalMs=3000+Math.random()*1200;const stepMs=totalMs/lines.length;
+  function step(){
+    if(i<lines.length){
+      const ln=document.createElement('div');ln.className='ln';ln.textContent=lines[i];
+      logEl.appendChild(ln);barEl.style.width=Math.round((i+1)/lines.length*100)+'%';
+      i++;setTimeout(step,stepMs);
+    }else{setTimeout(()=>{sc.remove();showResult(zone,resolver());},250);}
+  }
+  step();
+}
+
+function showResult(zone,card){
+  const div=document.createElement('div');div.className='card result';
+  if(card){
+    div.innerHTML='<div class="rh"><span class="badge">'+(card.emoji||'⚽')+' разбор подготовлен</span><button class="speak-btn" id="speak-toggle">🔊</button></div>'
+      +'<h2>'+esc(card.name)+'</h2><div class="meta">Анализ Oracle AI</div>'
+      +'<div class="body">'+esc(card.body)+'</div>'
+      +'<div class="tags">'+card.tags.map(t=>'<span>#'+esc(t)+'</span>').join('')+'</div>';
+    zone.appendChild(div);
+    const speakBtn=div.querySelector('#speak-toggle');
+    let speaking=false;
+    const startSpeak=()=>{speak(card.name+'. '+card.body);speaking=true;speakBtn.classList.add('on');};
+    speakBtn.onclick=()=>{if(speaking){stopSpeak();speaking=false;speakBtn.classList.remove('on');}else{startSpeak();}};
+    if(S.voiceOn)startSpeak();
+  }else{
+    div.innerHTML='<div class="not-found"><div class="ic">🔍</div><h3>Пока не готов разобрать этот матч</h3>'
+      +'<p>Добавьте его в Настройках, указав ключевые слова — и Oracle сразу научится его находить.</p>'
+      +'<button class="btn tint sm" id="goto-settings" style="margin-top:14px">Открыть настройки</button></div>';
+    zone.appendChild(div);
+    div.querySelector('#goto-settings').onclick=()=>{document.querySelector('nav.tabs button[data-tab="settings"]').click();};
+  }
+}
+
+/* ================= FIND TAB ================= */
+function buildSportSeg(){
+  const host=document.getElementById('sport-seg');host.innerHTML='';
+  SPORTS.forEach(s=>{const b=document.createElement('button');b.className='seg-pill'+(s.k===selectedSport?' on':'');
+    b.innerHTML='<span class="ic">'+s.ic+'</span>'+s.n;
+    b.onclick=()=>{selectedSport=s.k;buildSportSeg();};host.appendChild(b);});
+}
+document.getElementById('analyze-btn').onclick=()=>{
+  const t1=document.getElementById('team1').value.trim(),t2=document.getElementById('team2').value.trim();
+  if(!t1||!t2){alert('Укажи обе команды');return;}
+  const zone=document.getElementById('find-result-zone');zone.innerHTML='';
+  const label=t1+' — '+t2;
+  const ack=document.createElement('div');ack.className='card';
+  ack.innerHTML='<div class="statusline" style="justify-content:flex-start;color:var(--ink)"><span class="status-dot" style="width:7px;height:7px;border-radius:50%;background:var(--cyan)"></span><span>Принято. Готовлю разбор: <b style="color:var(--cyan)">'+esc(label)+'</b></span></div>';
+  zone.appendChild(ack);
+  runScan(zone,()=>findCard(t1+' '+t2,selectedSport));
+};
+
+/* ---------- camera scan (DeepSeek vision) ---------- */
+document.getElementById('scan-btn').onclick=()=>document.getElementById('scan-file').click();
+document.getElementById('scan-file').onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;
+  e.target.value='';
+  const statusEl=document.getElementById('scan-status');
+  statusEl.classList.remove('hide');statusEl.textContent='Распознаю кадр…';
+  try{
+    const dataUrl=await compressImageToDataUrl(file,768,0.7);
+    const resp=await fetch('/.netlify/functions/scan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:dataUrl})});
+    const data=await resp.json();
+    if(!resp.ok||!data){statusEl.textContent='Не удалось распознать кадр. Заполни вручную.';setTimeout(()=>statusEl.classList.add('hide'),2800);return;}
+    if(data.sport&&SPORTS.some(s=>s.k===data.sport)){selectedSport=data.sport;buildSportSeg();}
+    if(data.team1)document.getElementById('team1').value=data.team1;
+    if(data.team2)document.getElementById('team2').value=data.team2;
+    if(!data.team1&&!data.team2){statusEl.textContent='Не удалось распознать команды на фото. Заполни вручную.';setTimeout(()=>statusEl.classList.add('hide'),3200);}
+    else{statusEl.textContent='Распознано: '+(data.team1||'?')+' — '+(data.team2||'?');setTimeout(()=>statusEl.classList.add('hide'),2200);}
+  }catch(err){statusEl.textContent='Сканирование недоступно. Заполни вручную.';setTimeout(()=>statusEl.classList.add('hide'),2800);}
+};
+function compressImageToDataUrl(file,maxSize,quality){
+  return new Promise((resolve,reject)=>{
+    const img=new Image();const reader=new FileReader();
+    reader.onload=()=>{img.onload=()=>{
+      let w=img.width,h=img.height;
+      if(w>h&&w>maxSize){h=Math.round(h*maxSize/w);w=maxSize;}
+      else if(h>=w&&h>maxSize){w=Math.round(w*maxSize/h);h=maxSize;}
+      const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+      canvas.getContext('2d').drawImage(img,0,0,w,h);
+      resolve(canvas.toDataURL('image/jpeg',quality));
+    };img.onerror=reject;img.src=reader.result;};
+    reader.onerror=reject;reader.readAsDataURL(file);
+  });
+}
+
+/* ================= SETTINGS / CARDS ================= */
+function renderCards(){
+  const host=document.getElementById('cards-list');host.innerHTML='';
+  if(!S.cards.length){host.innerHTML='<div class="empty">Пока нет загруженных матчей. Добавь первый ниже.</div>';return;}
+  S.cards.forEach(c=>{const row=document.createElement('div');row.className='cardrow';
+    const sp=SPORTS.find(s=>s.k===c.sport);
+    row.innerHTML='<div class="ch"><span style="font-size:18px">'+(c.emoji||(sp?sp.ic:'⚽'))+'</span><div class="cn">'+esc(c.name)+'</div></div>'
+      +'<div class="ctags">'+(sp?sp.n+' · ':'')+c.tags.map(t=>'#'+esc(t)).join(' ')+'</div>'
+      +'<div class="cprev">'+esc(c.body)+'</div>'
+      +'<div class="crow-actions"><button class="btn ghost sm edit">Изменить</button><button class="btn danger sm del">Удалить</button></div>';
+    row.querySelector('.edit').onclick=()=>cardSheet(c);
+    row.querySelector('.del').onclick=()=>{if(confirm('Удалить «'+c.name+'»?')){S.cards=S.cards.filter(x=>x.id!==c.id);save();renderCards();}};
+    host.appendChild(row);});
+}
+document.getElementById('add-card').onclick=()=>cardSheet();
+function cardSheet(c){
+  const edit=!!c;
+  openSheet('<h2>'+(edit?'Изменить матч':'Новый матч')+'</h2>'
+    +'<div class="fgrp"><label class="fld">Вид спорта</label><select id="c-sport" class="inp">'+SPORTS.map(s=>'<option value="'+s.k+'"'+(edit&&c.sport===s.k?' selected':'')+'>'+s.ic+' '+s.n+'</option>').join('')+'</select></div>'
+    +'<div class="fgrp"><div class="row2"><input id="c-emoji" class="inp" maxlength="2" style="flex:0 0 64px;text-align:center" placeholder="⚽" value="'+(edit?esc(c.emoji||''):'')+'"><input id="c-name" class="inp" placeholder="Бразилия — Чили" value="'+(edit?esc(c.name):'')+'"></div></div>'
+    +'<div class="fgrp"><label class="fld">Ключевые слова (через запятую)</label><input id="c-tags" class="inp" placeholder="бразилия, чили, brasil, chile" value="'+(edit?esc(c.tags.join(', ')):'')+'"></div>'
+    +'<div class="fgrp"><label class="fld">Готовый разбор</label><textarea id="c-body" class="inp" placeholder="Текст анализа, который Oracle покажет…">'+(edit?esc(c.body):'')+'</textarea></div>'
+    +'<button class="btn wide" id="c-save" style="margin-top:16px">Сохранить</button>');
+  document.getElementById('c-save').onclick=()=>{
+    const name=document.getElementById('c-name').value.trim(),body=document.getElementById('c-body').value.trim();
+    const tags=document.getElementById('c-tags').value.split(',').map(t=>t.trim()).filter(Boolean);
+    if(!name||!body||!tags.length){alert('Заполни название, теги и текст разбора');return;}
+    const obj={id:edit?c.id:uid(),sport:document.getElementById('c-sport').value,emoji:document.getElementById('c-emoji').value.trim()||'⚽',name,tags,body};
+    if(edit)Object.assign(c,obj);else S.cards.push(obj);
+    save();closeSheet();renderCards();
+  };
+}
+
+/* ---------- profile / backup / reset ---------- */
+document.getElementById('set-save').onclick=()=>{S.name=document.getElementById('set-name').value.trim()||'Operator';save();
+  document.getElementById('profile-name').textContent=S.name;document.getElementById('av-init').textContent=S.name.charAt(0).toUpperCase();};
+document.getElementById('exp-btn').onclick=()=>{const b=new Blob([JSON.stringify(S)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='oracle-ai-backup.json';a.click();};
+document.getElementById('imp-btn').onclick=()=>document.getElementById('imp-file').click();
+document.getElementById('imp-file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{S=JSON.parse(r.result);save();initApp();alert('Бэкап загружен.');}catch(_){alert('Файл повреждён.');}};r.readAsText(f);};
+document.getElementById('reset-btn').onclick=()=>{if(confirm('Стереть все данные и начать заново?')&&confirm('Точно? Это необратимо. Сделай бэкап заранее.')){try{localStorage.removeItem(KEY);}catch(e){}S=null;location.reload();}};
+
+/* ---------- generic sheet ---------- */
+function openSheet(html){document.getElementById('sheet-content').innerHTML=html;document.getElementById('sheet').classList.remove('hide');}
+function closeSheet(){document.getElementById('sheet').classList.add('hide');}
+document.getElementById('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet();});
+
+/* ---------- header scroll affordance ---------- */
+window.addEventListener('scroll',()=>{
+  const h=document.querySelector('header');if(!h)return;
+  h.classList.toggle('scrolled',window.scrollY>4);
+},{passive:true});
+
+/* ---------- boot ---------- */
+if(S&&S.cards)initApp();else if(S&&S.name)initApp();else showOnboarding();
+</script>
+</body>
+</html>
